@@ -1,0 +1,8 @@
+# .NET build and publish outputs
+bin/
+obj/
+publish/
+.vs/
+*.user
+*.suo
+*.cache
