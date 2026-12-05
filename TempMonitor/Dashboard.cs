@@ -17,7 +17,7 @@ internal sealed class Dashboard : Form
 
     private readonly Settings _cfg;
     private readonly History _cpu, _gpu;
-    private readonly float[] _scratch;
+    private readonly float[] _cpuScratch, _gpuScratch;
 
     private Snapshot _snap;
     private readonly GraphPanel _cpuPanel, _gpuPanel;
@@ -27,7 +27,8 @@ internal sealed class Dashboard : Form
         _cfg = cfg;
         _cpu = cpu;
         _gpu = gpu;
-        _scratch = new float[Math.Max(cpu.Capacity, gpu.Capacity)];
+        _cpuScratch = new float[cpu.Capacity];
+        _gpuScratch = new float[gpu.Capacity];
 
         FormBorderStyle = FormBorderStyle.None;
         ShowInTaskbar = false;
@@ -90,11 +91,11 @@ internal sealed class Dashboard : Form
 
     private void RefreshData()
     {
-        int n = _cpu.CopyTo(_scratch);
-        _cpuPanel.SetData(_scratch, n, _cpu.Compute(), _snap.CpuTemp, _snap.CpuLoad, _snap.CpuPower,
+        int n = _cpu.CopyTo(_cpuScratch);
+        _cpuPanel.SetData(_cpuScratch, n, _cpu.Compute(), _snap.CpuTemp, _snap.CpuLoad, _snap.CpuPower,
             _snap.CpuMaxCore, "hot core", _cfg.HistorySpanSeconds);
-        n = _gpu.CopyTo(_scratch);
-        _gpuPanel.SetData(_scratch, n, _gpu.Compute(), _snap.GpuTemp, _snap.GpuLoad, _snap.GpuPower,
+        n = _gpu.CopyTo(_gpuScratch);
+        _gpuPanel.SetData(_gpuScratch, n, _gpu.Compute(), _snap.GpuTemp, _snap.GpuLoad, _snap.GpuPower,
             _snap.GpuHotSpot, "hot spot", _cfg.HistorySpanSeconds);
     }
 
@@ -252,7 +253,7 @@ internal sealed class Dashboard : Form
 
                 // row 2 (right): zoom hint, clear of everything above
                 if (_userZoomed)
-                    g.DrawString("zoomed · double-click to reset", small, dim, Width, 26, RightAlign);
+                    g.DrawString("zoomed · double-click to reset", small, dim, Width, 42, RightAlign);
             }
 
             var gr = GraphRect;
